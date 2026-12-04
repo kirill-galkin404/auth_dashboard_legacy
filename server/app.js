@@ -1,3 +1,4 @@
+// Legacy auth + dashboard server. KIN-614 dev check: this line moves every range below by one.
 var express = require('express');
 var session = require('express-session');
 var path = require('path');
@@ -18,9 +19,9 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 app.post('/api/login', function (req, res) {
   var username = req.body.username;
   var password = req.body.password;
-  // legacy: raw string SQL concatenation (intentionally injectable)
-  var sql = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
-  db.get(sql, function (err, row) {
+  // bound parameters: no string concatenation any more
+  var sql = 'SELECT * FROM users WHERE username = ? AND password = ?';
+  db.get(sql, [username, password], function (err, row) {
     if (err) { res.status(500).json({ ok: false, error: 'db error' }); return; }
     if (!row) { res.status(401).json({ ok: false, error: 'bad credentials' }); return; }
     req.session.user = { id: row.id, username: row.username };
