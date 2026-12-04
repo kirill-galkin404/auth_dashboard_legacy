@@ -22,3 +22,5 @@ Login: `admin` / `admin123`
 ## What is intentionally "bad" here
 Plain-text passwords, SQL built by string concatenation (SQL injection), all logic in a
 single file, var/callbacks, no input validation. This is the material to refactor.
+
+This repository is also used to test how Kingsheart follows rule evidence as code changes.
