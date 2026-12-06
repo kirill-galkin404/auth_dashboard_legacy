@@ -70,12 +70,16 @@ app.get('/api/dashboard', function (req, res) {
       revenue: rnd(10000, 99999),
       users: rnd(100, 9999),
       orders: rnd(50, 2000),
-      conversion: (Math.random() * 10).toFixed(2) + '%'
+      conversion: (Math.random() * 5).toFixed(2) + '%'
     },
     transactions: txns
   });
 });
 
-app.listen(3000, function () {
-  console.log('listening on http://localhost:3000');
-});
+if (require.main === module) {
+  app.listen(3000, function () {
+    console.log('listening on http://localhost:3000');
+  });
+}
+
+module.exports = app;
