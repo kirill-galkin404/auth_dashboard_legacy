@@ -2,7 +2,7 @@
 var express = require('express');
 var session = require('express-session');
 var path = require('path');
-var db = require('./db');
+var users = [{ id: 1, username: 'admin', password: 'admin123' }];
 
 var app = express();
 
@@ -19,14 +19,11 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 app.post('/api/login', function (req, res) {
   var username = req.body.username;
   var password = req.body.password;
-  // bound parameters: no string concatenation any more
-  var sql = 'SELECT * FROM users WHERE username = ? AND password = ?';
-  db.get(sql, [username, password], function (err, row) {
-    if (err) { res.status(500).json({ ok: false, error: 'db error' }); return; }
-    if (!row) { res.status(401).json({ ok: false, error: 'bad credentials' }); return; }
-    req.session.user = { id: row.id, username: row.username };
-    res.json({ ok: true, username: row.username });
-  });
+  // users live in memory now: the SQLite file and server/db.js are gone
+  var row = users.find(function (u) { return u.username === username && u.password === password; });
+  if (!row) { res.status(401).json({ ok: false, error: 'bad credentials' }); return; }
+  req.session.user = { id: row.id, username: row.username };
+  res.json({ ok: true, username: row.username });
 });
 
 app.post('/api/logout', function (req, res) {
