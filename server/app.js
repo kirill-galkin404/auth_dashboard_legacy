@@ -2,7 +2,10 @@
 var express = require('express');
 var session = require('express-session');
 var path = require('path');
-var users = [{ id: 1, username: 'admin', password: 'admin123' }];
+function findUser(username, password) {
+  if (username === 'admin' && password === 'admin123') return { id: 1, username: 'admin' };
+  return null;
+}
 
 var app = express();
 
@@ -19,8 +22,8 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 app.post('/api/login', function (req, res) {
   var username = req.body.username;
   var password = req.body.password;
-  // users live in memory now: the SQLite file and server/db.js are gone
-  var row = users.find(function (u) { return u.username === username && u.password === password; });
+  // one hard-coded account, looked up by a function
+  var row = findUser(username, password);
   if (!row) { res.status(401).json({ ok: false, error: 'bad credentials' }); return; }
   req.session.user = { id: row.id, username: row.username };
   res.json({ ok: true, username: row.username });
